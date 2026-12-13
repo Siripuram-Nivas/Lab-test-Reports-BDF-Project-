@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tests"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{labStaffToken}}
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "{{patientId}}",
+      "testName": "Hemoglobin",
+      "description": "Academic demo range hemoglobin test",
+      "result": 14.5,
+      "minimumRange": 12,
+      "maximumRange": 17.5,
+      "unit": "g/dL"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test('Initial status is draft', function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.data.status).to.eql('draft');
+        pm.collectionVariables.set('testId', jsonData.data._id);
+      });
+    language: text/javascript
+order: 4000

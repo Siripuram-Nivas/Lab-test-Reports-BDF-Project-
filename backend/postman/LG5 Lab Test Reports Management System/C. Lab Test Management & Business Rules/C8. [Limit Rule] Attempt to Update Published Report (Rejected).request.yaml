@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tests/{{testId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{labStaffToken}}
+body:
+  type: text
+  content: |-
+    {
+      "result": 16.0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 409', function () {
+        pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 8000

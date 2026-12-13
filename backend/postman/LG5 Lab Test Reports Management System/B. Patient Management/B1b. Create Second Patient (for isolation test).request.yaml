@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{labStaffToken}}
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "PAT-102",
+      "name": "Meera Nair",
+      "age": 32,
+      "gender": "Female",
+      "phone": "9876543211",
+      "email": "meera.patient@example.com",
+      "address": "45 Jubilee Hills, Hyderabad"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      var jsonData = pm.response.json();
+      pm.collectionVariables.set('secondPatientId', jsonData.data._id);
+    language: text/javascript
+order: 2000

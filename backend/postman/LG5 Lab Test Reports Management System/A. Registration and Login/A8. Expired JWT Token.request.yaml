@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{expiredToken}}
+scripts:
+  - type: beforeRequest
+    code: |-
+      var secret = pm.environment.get('jwtSecret');
+      if (!secret) { throw new Error('Set jwtSecret as a sensitive value in the active local environment.'); }
+      function base64Url(value) {
+        return CryptoJS.enc.Base64.stringify(value).replace(/=+$/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+      }
+      var header = base64Url(CryptoJS.enc.Utf8.parse(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
+      var payload = base64Url(CryptoJS.enc.Utf8.parse(JSON.stringify({ id: '000000000000000000000000', role: 'patient', exp: Math.floor(Date.now() / 1000) - 1 })));
+      var signingInput = header + '.' + payload;
+      var signature = base64Url(CryptoJS.HmacSHA256(signingInput, secret));
+      pm.collectionVariables.set('expiredToken', signingInput + '.' + signature);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Expired token is rejected with 401', function () {
+        pm.response.to.have.status(401);
+        pm.expect(pm.response.json().message).to.match(/expired/i);
+      });
+    language: text/javascript
+order: 12000

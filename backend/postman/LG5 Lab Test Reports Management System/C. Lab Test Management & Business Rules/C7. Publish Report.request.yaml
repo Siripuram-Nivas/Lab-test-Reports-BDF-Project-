@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tests/{{testId}}/publish"
+method: PATCH
+headers:
+  Authorization: Bearer {{labStaffToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Report status is published with publishedAt timestamp', function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.data.status).to.eql('published');
+        pm.expect(jsonData.data.publishedAt).to.not.be.null;
+      });
+    language: text/javascript
+order: 7000

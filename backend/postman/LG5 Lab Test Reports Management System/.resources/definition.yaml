@@ -1,0 +1,13 @@
+$kind: collection
+description: Complete Postman API test suite for LG5 Backend Development Fundamentals (BDF) Lab Test Reports Management System. Covers Authentication, Patient CRUD, Lab Test CRUD, Search/Filter/Sort, and the three mandatory business rules (Access Rule, Data Rule, Limit Rule).
+variables:
+  baseUrl: http://localhost:5000
+  patientToken: ""
+  secondPatientToken: ""
+  labStaffToken: ""
+  adminToken: ""
+  patientId: ""
+  secondPatientId: ""
+  disposablePatientId: ""
+  testId: ""
+  draftTestId: ""

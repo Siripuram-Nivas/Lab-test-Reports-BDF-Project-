@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Unauthorized Staff",
+      "email": "rogue@example.com",
+      "password": "Password@123",
+      "role": "lab_staff"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 403', function () {
+        pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/{{patientId}}/tests"
+method: GET
+headers:
+  Authorization: Bearer {{patientToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Only published reports are visible to patient', function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.data.length).to.be.above(0);
+        jsonData.data.forEach(function (item) {
+          pm.expect(item.status).to.eql('published');
+        });
+      });
+    language: text/javascript
+order: 10000

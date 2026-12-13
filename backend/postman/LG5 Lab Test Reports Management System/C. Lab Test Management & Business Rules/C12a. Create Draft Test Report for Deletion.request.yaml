@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tests"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{labStaffToken}}
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "{{secondPatientId}}",
+      "testName": "Fasting Glucose",
+      "result": 92,
+      "minimumRange": 70,
+      "maximumRange": 110,
+      "unit": "mg/dL"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      var jsonData = pm.response.json();
+      pm.collectionVariables.set('draftTestId', jsonData.data._id);
+    language: text/javascript
+order: 12000

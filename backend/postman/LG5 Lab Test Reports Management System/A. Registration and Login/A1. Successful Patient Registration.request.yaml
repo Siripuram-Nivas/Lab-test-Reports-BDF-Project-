@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Aarav Sharma",
+      "email": "aarav.patient@example.com",
+      "password": "Patient@123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test('Token returned and password omitted', function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.success).to.eql(true);
+        pm.expect(jsonData.token).to.be.a('string');
+        pm.expect(jsonData.user.role).to.eql('patient');
+        pm.expect(jsonData.user).to.not.have.property('password');
+        pm.collectionVariables.set('patientToken', jsonData.token);
+      });
+    language: text/javascript
+order: 1000

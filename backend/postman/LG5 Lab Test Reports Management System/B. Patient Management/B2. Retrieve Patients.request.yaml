@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients"
+method: GET
+headers:
+  Authorization: Bearer {{labStaffToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Returns array of patients', function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.data).to.be.an('array');
+      });
+    language: text/javascript
+order: 3000

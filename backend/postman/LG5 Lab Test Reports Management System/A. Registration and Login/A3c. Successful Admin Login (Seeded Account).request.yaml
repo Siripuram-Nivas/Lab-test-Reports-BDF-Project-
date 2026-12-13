@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "admin@lg5lab.local",
+      "password": "Admin@123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      var jsonData = pm.response.json();
+      pm.expect(jsonData.user.role).to.eql('admin');
+      pm.collectionVariables.set('adminToken', jsonData.token);
+    language: text/javascript
+order: 7000

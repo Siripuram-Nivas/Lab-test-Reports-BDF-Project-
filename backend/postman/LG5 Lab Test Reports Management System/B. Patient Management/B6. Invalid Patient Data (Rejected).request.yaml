@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{labStaffToken}}
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "PAT-BAD",
+      "name": "Invalid Age",
+      "age": -5,
+      "gender": "Male",
+      "phone": "123",
+      "email": "bad-email",
+      "address": "x"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400', function () {
+        pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 7000

@@ -1,0 +1,14 @@
+$kind: http-request
+name: C11. Second Patient Attempts to Access First Patient's Report (Rejected)
+url: "{{baseUrl}}/api/tests/{{testId}}"
+method: GET
+headers:
+  Authorization: Bearer {{secondPatientToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 403', function () {
+        pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 11000

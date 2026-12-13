@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: text
+  content: |-
+    {
+      "patientId": "PAT-DEL",
+      "name": "Temporary Patient",
+      "age": 40,
+      "gender": "Other",
+      "phone": "9000000000",
+      "email": "temp.patient@example.com",
+      "address": "Temporary Address, City"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', function () {
+        pm.response.to.have.status(201);
+      });
+      var jsonData = pm.response.json();
+      pm.collectionVariables.set('disposablePatientId', jsonData.data._id);
+    language: text/javascript
+order: 8000

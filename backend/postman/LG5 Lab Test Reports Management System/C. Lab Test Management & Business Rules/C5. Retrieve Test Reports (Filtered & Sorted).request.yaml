@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tests?status=draft&testName=Hemoglobin&sortBy=createdAt&order=desc"
+method: GET
+headers:
+  Authorization: Bearer {{labStaffToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 5000

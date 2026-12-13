@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Aarav Duplicate",
+      "email": "aarav.patient@example.com",
+      "password": "Patient@123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 409', function () {
+        pm.response.to.have.status(409);
+      });
+      pm.test('Duplicate email error message returned', function () {
+        var jsonData = pm.response.json();
+        pm.expect(jsonData.success).to.eql(false);
+      });
+    language: text/javascript
+order: 3000
