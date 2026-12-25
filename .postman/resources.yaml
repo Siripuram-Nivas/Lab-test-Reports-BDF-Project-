@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 009ad7e2-e45e-440e-851e-00f7687b00ec
+
+localResources:
+  collections:
+    - ../backend/postman/LG5 Lab Test Reports Management System
