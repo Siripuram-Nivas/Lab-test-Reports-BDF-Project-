@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, LayoutDashboard, Users, FlaskConical, FileText, UserCircle, Settings, LogOut } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard' },
@@ -12,24 +13,31 @@ const NAV_ITEMS = [
   { key: 'settings', label: 'Settings', icon: Settings, to: '/settings' },
 ];
 
-export default function Sidebar({ user }) {
+export default function Sidebar({ user: userProp, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user: authUser, logout } = useAuth();
+  const user = userProp || authUser;
   const [isOpen, setIsOpen] = useState(false);
 
   const isActive = (to) => location.pathname === to || (to !== '/' && location.pathname.startsWith(to));
 
   const handleLogout = () => {
-    localStorage.removeItem('lg5_token');
-    localStorage.removeItem('lg5_user');
-    window.dispatchEvent(new CustomEvent('auth:expired'));
-    navigate('/login');
+    setIsOpen(false);
+    if (onLogout) {
+      onLogout();
+      return;
+    }
+    logout();
+    navigate('/login', { replace: true });
   };
 
   return (
     <>
       <aside
-      className="fixed inset-y-0 left-0 z-50 w-64 bg-black text-white border-r border-[#D8D8D1] flex flex-col transform transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:z-auto md:block md:border-r"
+      className={`fixed inset-y-0 left-0 z-50 w-64 bg-black text-white border-r border-[#D8D8D1] flex flex-col transform transition-transform duration-300 ease-in-out ${
+        isOpen ? 'translate-x-0' : '-translate-x-full'
+      } md:translate-x-0 md:static md:z-auto md:flex md:border-r`}
       aria-label="Main navigation"
     >
       <div className="flex-shrink-0 flex items-center gap-3 px-6 py-5 border-b border-[#D8D8D1]">

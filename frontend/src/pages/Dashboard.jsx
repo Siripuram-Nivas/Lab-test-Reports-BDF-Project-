@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
-import { Plus, Users, FlaskConical, FileText, Clock, ArrowRight, PieChart } from 'lucide-react';
+import { Plus, Users, FlaskConical, FileText, Clock, ArrowRight, PieChart, LogOut } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import StatCard from '../components/StatCard';
@@ -13,8 +13,13 @@ const DRAFT = 'draft';
 const PUBLISHED = 'published';
 
 export default function Dashboard() {
-  const { user, isLabStaff, isAdmin, isPatient, isAuthenticated } = useAuth();
+  const { user, isLabStaff, isAdmin, isPatient, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
   const [stats, setStats] = useState({
     totalPatients: 0,
     totalTests: 0,
@@ -111,6 +116,13 @@ export default function Dashboard() {
               <Plus className="w-4 h-4" /> Add patient
             </Link>
           )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="btn-outline flex items-center gap-2"
+          >
+            <LogOut className="w-4 h-4" /> Logout
+          </button>
         </div>
       </div>
 

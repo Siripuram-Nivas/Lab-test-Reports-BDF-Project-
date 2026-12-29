@@ -1,16 +1,21 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Bell, Search, UserCircle, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, Search, LogOut } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 
-export default function Topbar({ title, breadcrumb, user, onLogout }) {
-  const location = useLocation();
+export default function Topbar({ title, breadcrumb, user: userProp, onLogout }) {
+  const navigate = useNavigate();
+  const { user: authUser, logout } = useAuth();
+  const user = userProp || authUser;
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleLogout = () => {
-    localStorage.removeItem('lg5_token');
-    localStorage.removeItem('lg5_user');
-    window.dispatchEvent(new CustomEvent('auth:expired'));
-    if (onLogout) onLogout();
+    if (onLogout) {
+      onLogout();
+      return;
+    }
+    logout();
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -22,22 +27,22 @@ export default function Topbar({ title, breadcrumb, user, onLogout }) {
           </h1>
         </div>
 
-        <div className="hidden md:flex items-center gap-6 ml-10">
+        <div className="hidden lg:flex items-center gap-6 ml-6 flex-1 max-w-md min-w-0">
           {breadcrumb && (
-            <div className="flex items-center gap-1 text-[11px] text-[#777770] font-grotesk uppercase tracking-wider">
-              <span className="text-black font-semibold">LG5</span>
+            <div className="flex items-center gap-1 text-[11px] text-[#777770] font-grotesk uppercase tracking-wider shrink-0">
+              <span className="text-white font-semibold">LG5</span>
               <span>/</span>
               <span>{breadcrumb}</span>
             </div>
           )}
-          <div className="relative w-64 md:w-80">
+          <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#777770]" />
             <input
               type="search"
               placeholder="Search…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="field-input pl-10"
+              className="field-input pl-10 w-full"
               aria-label="Search"
             />
           </div>
@@ -66,12 +71,14 @@ export default function Topbar({ title, breadcrumb, user, onLogout }) {
               height="32"
             />
             <button
+              type="button"
               onClick={handleLogout}
-              className="ml-3 p-2 text-[#D8D8D1] hover:text-lime transition-colors"
+              className="ml-2 flex items-center gap-2 px-3 py-1.5 bg-lime text-black border border-lime text-xs font-grotesk font-bold uppercase tracking-wider hover:bg-white hover:border-white transition-colors shrink-0"
               aria-label="Logout"
               title="Logout"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-4 h-4" />
+              <span>Logout</span>
             </button>
           </div>
         </div>

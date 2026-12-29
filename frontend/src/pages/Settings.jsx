@@ -1,7 +1,15 @@
-import { Link } from 'react-router-dom';
-import { Settings as SettingsIcon, FileText, Clock } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FileText, Clock, LogOut } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 
 export default function Settings() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
   return (
     <div className="space-y-5">
       <h1 className="font-grotesk font-bold text-2xl text-black">Settings</h1>
@@ -37,6 +45,16 @@ export default function Settings() {
           <NavTile to="/patients" label="Patients" />
           <NavTile to="/tests" label="Test reports" />
         </div>
+      </div>
+
+      <div className="card max-w-2xl">
+        <h2 className="font-grotesk font-bold text-lg text-black mb-2">Session</h2>
+        <p className="text-sm text-[#777770] mb-4">
+          Sign out of your current account and return to the login screen.
+        </p>
+        <button type="button" onClick={handleLogout} className="btn-ghost flex items-center gap-2">
+          <LogOut className="w-4 h-4" /> Logout
+        </button>
       </div>
     </div>
   );

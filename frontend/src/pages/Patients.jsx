@@ -11,7 +11,7 @@ import { errorMessage, extractFieldErrors, formatDate } from '../utils/formatter
 
 const GENDERS = ['Male', 'Female', 'Other'];
 
-export default function Patients() {
+export default function Patients({ openNew = false }) {
   const { isLabStaff, isAdmin } = useAuth();
   const navigate = useNavigate();
 
@@ -28,8 +28,16 @@ export default function Patients() {
   const [page, setPage] = useState(1);
 
   // Form state (create/edit inline)
-  const [openForm, setOpenForm] = useState(false);
+  const [openForm, setOpenForm] = useState(openNew);
   const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    if (openNew) {
+      setOpenForm(true);
+      setEditing(false);
+      setEditId(null);
+    }
+  }, [openNew]);
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState({ patientId: '', name: '', age: '', gender: '', phone: '', email: '', address: '' });
   const [formErrors, setFormErrors] = useState({});

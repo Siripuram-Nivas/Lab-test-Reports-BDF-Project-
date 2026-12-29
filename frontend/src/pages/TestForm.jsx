@@ -24,16 +24,18 @@ export default function TestForm() {
       navigate('/dashboard');
       return;
     }
-    loadPatients();
+    loadPatients(!id);
     if (id) loadTest(id);
   }, [id, isLabStaff, navigate]);
 
-  const loadPatients = async () => {
+  const loadPatients = async (stopLoadingAfter = false) => {
     try {
       const res = await api.get('/patients', { params: { limit: 100 } });
       setPatients(res.data.data || []);
     } catch (err) {
       console.warn('Failed to load patients:', err.clientMessage || err.message);
+    } finally {
+      if (stopLoadingAfter) setLoading(false);
     }
   };
 

@@ -1,9 +1,17 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Topbar from '../components/Topbar';
+import { useAuth } from '../hooks/useAuth';
 
 export default function DashboardLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   // Determine page title and breadcrumb from the current route
   const pageMeta = {
@@ -32,9 +40,9 @@ export default function DashboardLayout() {
 
   return (
     <div className="flex h-screen bg-bg">
-      <Sidebar />
+      <Sidebar user={user} onLogout={handleLogout} />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Topbar title={meta.title} breadcrumb={meta.breadcrumb} />
+        <Topbar title={meta.title} breadcrumb={meta.breadcrumb} user={user} onLogout={handleLogout} />
         <main className="flex-1 overflow-y-auto bg-bg p-6 md:p-8">
           <div className="pixel-grid min-h-full">
             <Outlet />
